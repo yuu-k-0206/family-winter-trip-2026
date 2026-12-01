@@ -9,18 +9,18 @@
   <meta name="theme-color" content="#192a37">
   <title>旅館・お料理｜家族冬旅行 2026</title>
   <!-- CSSは見た目を担当 -->
-  <link rel="stylesheet" href="styles.css?v=1.5.2">
-  <link rel="stylesheet" href="mascot.css?v=1.5.2">
+  <link rel="stylesheet" href="styles.css?v=1.5.3">
+  <link rel="stylesheet" href="mascot.css?v=1.5.3">
   <!-- データ→動作の順で読み込む（ブラウザは上から順に処理） -->
-  <script defer src="trip-data.js?v=1.5.2"></script>
-  <script defer src="travel-utils.js?v=1.5.2"></script>
-  <script defer src="script.js?v=1.5.2"></script>
-  <script defer src="travel-extras.js?v=1.5.2"></script>
-  <script defer src="mascot-dialogues.js?v=1.5.2"></script>
-  <script defer src="mascot-conversation.js?v=1.5.2"></script>
-  <script defer src="mascot-scenes.js?v=1.5.2"></script>
-  <script defer src="mascot-roam.js?v=1.5.2"></script>
-  <script defer src="mascot.js?v=1.5.2"></script>
+  <script defer src="trip-data.js?v=1.5.3"></script>
+  <script defer src="travel-utils.js?v=1.5.3"></script>
+  <script defer src="script.js?v=1.5.3"></script>
+  <script defer src="travel-extras.js?v=1.5.3"></script>
+  <script defer src="mascot-dialogues.js?v=1.5.3"></script>
+  <script defer src="mascot-conversation.js?v=1.5.3"></script>
+  <script defer src="mascot-scenes.js?v=1.5.3"></script>
+  <script defer src="mascot-roam.js?v=1.5.3"></script>
+  <script defer src="mascot.js?v=1.5.3"></script>
 </head>
 <body data-page="hotel">
   <a class="skip-link" href="#kahou-experience">本文へ移動</a>
@@ -32,7 +32,7 @@
         <a href="packing.html">持ち物</a>
 </nav></div></header>
     <div class="update-strip"><div class="wrap update-inner"><span class="mini-status" id="trip-status">華鳳の宿泊予約完了</span><span class="update-date" id="last-update">更新：2026.11.10</span></div></div>
-  <div class="subpage-hero" id="top"><div class="wrap"><svg class="subpage-icon travel-icon" aria-hidden="true"><use href="assets/travel-icons.svg#onsen"/></svg><span class="eyebrow">FAMILY WINTER TRIP · 2026</span><h1>旅館・お料理</h1><p>白玉の湯 華鳳の夕食・朝食、客室、温泉、宿泊予約の確認事項。</p></div></div>
+  <div class="subpage-hero" id="top"><div class="wrap"><svg class="subpage-icon travel-icon" aria-hidden="true"><use href="assets/travel-icons.svg#onsen"/></svg><span class="eyebrow">FAMILY WINTER TRIP · 2026</span><h1>旅館・お料理</h1><p id="page-trip-date"><strong>2026年12月9日(水)〜10日(木)（確定）</strong></p><p>白玉の湯 華鳳の夕食・朝食、客室、温泉、宿泊予約の確認事項。</p></div></div>
   <main class="wrap subpage-main">
 <section class="section kahou-experience" id="kahou-experience" aria-labelledby="kahou-experience-heading">
       <div class="section-head">
@@ -147,15 +147,15 @@
       <div id="lodging-list"></div>
       <div class="empty" id="lodging-empty"><strong>宿泊候補はこれから掲載</strong><p>候補が見つかったら、宿の名前・場所・特徴・公式サイトへのリンクを比較できます。</p></div>
       <div class="progress-track" aria-label="旅行準備の進め方">
-        <div class="progress-step done"><b>STEP 1</b>日程決定</div>
-        <div class="progress-step current"><b>STEP 2</b>宿泊予約完了・移動検討</div>
-        <div class="progress-step"><b>STEP 3</b>旅程を完成</div>
+        <div class="progress-step done"><b>STEP 1</b>日程確定・延期検討終了</div>
+        <div class="progress-step done"><b>STEP 2</b>宿泊予約完了</div>
+        <div class="progress-step current"><b>STEP 3</b>移動・出発準備</div>
       </div>
     </section>
 
 <section class="section" id="booking-info" aria-labelledby="booking-heading">
       <p class="hotel-map" data-map-place="kahou"></p>
-      <div class="section-head"><span class="en">BOOKING DETAILS</span><h2 id="booking-heading">確定した宿泊料金と予約内容</h2><p>カード決済額と子供2名の利用条件を掲載。未確定の取消規定などは別途確認します。</p></div>
+      <div class="section-head"><span class="en">BOOKING DETAILS</span><h2 id="booking-heading">確定した宿泊料金と予約内容</h2><p>12月9日・10日で日程確定。カード決済額と子供2名の利用条件を掲載。キャンセル検討は終了しました。</p></div>
       <article class="info-card" id="booking-payment" aria-label="予約済みの宿泊料金内訳">
         <span class="cap">CONFIRMED BOOKING</span><h3>オンラインカード決済額（予約明細確認済み）</h3>
         <p class="budget-figure" id="booking-card-charge">確認中</p>
@@ -209,6 +209,6 @@
     <a href="packing.html"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10l1.5 1.5 2.5-3M8.5 16h7"/></svg><span>持ち物</span></a>
   </nav>
   <div class="wrap trip-tools"><a href="guide.html"><span aria-hidden="true">▤</span> 1枚しおり・PDF保存</a><a href="stamps.html"><span aria-hidden="true">✧</span> 旅のスタンプ帳</a></div>
-  <footer>FAMILY WINTER TRIP 2026 · v1.5.2</footer>
+  <footer>FAMILY WINTER TRIP 2026 · v1.5.3</footer>
 </body>
 </html>

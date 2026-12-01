@@ -140,6 +140,7 @@
   window.addEventListener('pageshow', updateCountdown);
 
   setText('trip-status', data.status);
+  setText('page-trip-date', data.dateSummary);
   setText('last-update', `更新：${data.updatedAt}`);
   setText('hero-pill', `${data.dateSummary || '旅行日程を確認中'} · ${data.duration || ''}`);
   setText('hero-lead', data.heroLead);
@@ -213,7 +214,7 @@
     const card = textElement('article', 'choice', '');
     const cap = textElement('span', 'cap', date.label);
     const tag = textElement('span', 'corner-tag', date.badge);
-    if (date.badge !== '有力候補' && date.badge !== '第1希望' && date.badge !== '一旦決定') tag.classList.add('muted');
+    if (date.badge !== '有力候補' && date.badge !== '第1希望' && date.badge !== '一旦決定' && date.badge !== '確定') tag.classList.add('muted');
     card.append(cap, tag, textElement('h3', '', date.range), textElement('p', '', date.detail));
     dateList.append(card);
   });
