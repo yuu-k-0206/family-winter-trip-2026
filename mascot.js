@@ -103,7 +103,7 @@
   const prefersReducedMotion = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : null;
-  let roamController;
+  let roamController, playController, lifecyclePaused = false;
   const sceneController = window.MASCOT_SCENES?.create({
     onScene(scene) {
       if (scene) mascot.dataset.mascotScene = scene;
@@ -111,12 +111,16 @@
     }
   });
   const updateScenes = () => {
-    if (document.hidden || prefersReducedMotion?.matches || roamController?.isActive()) sceneController?.stop();
+    if (lifecyclePaused || document.hidden || prefersReducedMotion?.matches || roamController?.isActive() || playController?.isOpen()) sceneController?.stop();
     else sceneController?.start();
   };
   updateScenes();
-  window.addEventListener('pagehide', () => sceneController?.stop());
-  window.addEventListener('pageshow', updateScenes);
+  const pauseLifecycle = () => { lifecyclePaused = true; sceneController?.stop(); mascot.classList.add('is-paused'); };
+  const resumeLifecycle = () => { lifecyclePaused = false; updateScenes(); updateVisibility(); };
+  window.addEventListener('pagehide', pauseLifecycle);
+  window.addEventListener('beforeprint', pauseLifecycle);
+  window.addEventListener('pageshow', resumeLifecycle);
+  window.addEventListener('afterprint', resumeLifecycle);
   document.addEventListener('visibilitychange', updateScenes);
   if (prefersReducedMotion) {
     if (typeof prefersReducedMotion.addEventListener === 'function') {
@@ -241,7 +245,12 @@
   roamController = window.MASCOT_ROAM?.create({mascot,sprite,sceneController,updateScenes,reduced:prefersReducedMotion,hideBubble});
 
   // 他のタブを見ている間はコマ送りを止める。
-  const updateVisibility = () => mascot.classList.toggle('is-paused', document.hidden);
+  const updateVisibility = () => mascot.classList.toggle('is-paused', lifecyclePaused || document.hidden || Boolean(playController?.isOpen()));
   updateVisibility();
   document.addEventListener('visibilitychange', updateVisibility);
+  playController = window.MASCOT_PLAY?.create({
+    sprite, reduced: prefersReducedMotion,
+    suspend() { hideBubble(); roamController?.setSuspended(true); sceneController?.stop(); mascot.classList.add('is-paused'); },
+    resume() { roamController?.setSuspended(false); updateScenes(); updateVisibility(); }
+  });
 })();

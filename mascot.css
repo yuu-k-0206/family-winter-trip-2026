@@ -64,16 +64,16 @@
 }
 .mascot-eyes { transform-box: fill-box; transform-origin: center; }
 
-.trip-mascot[data-mascot-scene="glance"] .mascot-actor--boy {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="glance"] .mascot-actor--boy {
   animation: trip-scene-glance-boy 2.2s ease-in-out both;
 }
-.trip-mascot[data-mascot-scene="glance"] .mascot-actor--girl {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="glance"] .mascot-actor--girl {
   animation: trip-scene-glance-girl 2.2s ease-in-out both;
 }
-.trip-mascot[data-mascot-scene="glance"] .mascot-eyes--boy {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="glance"] .mascot-eyes--boy {
   animation: trip-scene-eyes-boy 2.2s ease-in-out both;
 }
-.trip-mascot[data-mascot-scene="glance"] .mascot-eyes--girl {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="glance"] .mascot-eyes--girl {
   animation: trip-scene-eyes-girl 2.2s ease-in-out both;
 }
 @keyframes trip-scene-glance-boy {
@@ -93,13 +93,13 @@
   52%, 78% { transform: translateX(-1.5px); }
 }
 
-.trip-mascot[data-mascot-scene="poke"] .mascot-actor--boy {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="poke"] .mascot-actor--boy {
   animation: trip-scene-poke-boy 2.2s ease-in-out both;
 }
-.trip-mascot[data-mascot-scene="poke"] .mascot-character--boy .mascot-arm--right {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="poke"] .mascot-character--boy .mascot-arm--right {
   animation: trip-scene-poke-arm 2.2s ease-in-out both;
 }
-.trip-mascot[data-mascot-scene="poke"] .mascot-actor--girl {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="poke"] .mascot-actor--girl {
   animation: trip-scene-startle-girl 2.2s ease-in-out both;
 }
 @keyframes trip-scene-poke-boy {
@@ -116,10 +116,10 @@
   70% { transform: translateY(0) rotate(-2deg); }
 }
 
-.trip-mascot[data-mascot-scene="cheer"] .mascot-actor--boy {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="cheer"] .mascot-actor--boy {
   animation: trip-scene-cheer-boy 2.2s ease-in-out both;
 }
-.trip-mascot[data-mascot-scene="cheer"] .mascot-actor--girl {
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="cheer"] .mascot-actor--girl {
   animation: trip-scene-cheer-girl 2.2s ease-in-out both;
 }
 @keyframes trip-scene-cheer-boy {
@@ -132,8 +132,163 @@
   43% { transform: translateY(-9px); }
   72% { transform: translateY(-8px); }
 }
+
+/* まねっこ：片足立ちから少しぐらぐら。もう1人が遅れてまねをする。 */
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="mimic"] .mascot-actor--boy {
+  animation: trip-scene-mimic-boy 3.4s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="mimic"] .mascot-actor--girl {
+  animation: trip-scene-mimic-girl 3.4s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="mimic"] .mascot-character--boy .mascot-leg--left {
+  animation: trip-scene-mimic-leg-boy 3.4s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="mimic"] .mascot-character--girl .mascot-leg--right {
+  animation: trip-scene-mimic-leg-girl 3.4s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="mimic"] .mascot-character--boy .mascot-arm--right {
+  animation: trip-scene-mimic-arm-boy 3.4s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="mimic"] .mascot-character--girl .mascot-arm--left {
+  animation: trip-scene-mimic-arm-girl 3.4s ease-in-out both;
+}
+@keyframes trip-scene-mimic-boy {
+  0%, 8%, 88%, 100% { transform: rotate(0); }
+  22%, 42% { transform: rotate(-6deg); }
+  53% { transform: rotate(4deg); }
+  64% { transform: rotate(-4deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes trip-scene-mimic-girl {
+  0%, 27%, 96%, 100% { transform: rotate(0); }
+  42%, 62% { transform: rotate(6deg); }
+  73% { transform: rotate(-4deg); }
+  84% { transform: rotate(3deg); }
+}
+@keyframes trip-scene-mimic-leg-boy {
+  0%, 8%, 72%, 100% { transform: rotate(0); }
+  24%, 57% { transform: rotate(30deg); }
+}
+@keyframes trip-scene-mimic-leg-girl {
+  0%, 27%, 91%, 100% { transform: rotate(0); }
+  43%, 75% { transform: rotate(-30deg); }
+}
+@keyframes trip-scene-mimic-arm-boy {
+  0%, 8%, 78%, 100% { transform: rotate(0); }
+  24%, 57% { transform: rotate(-58deg); }
+}
+@keyframes trip-scene-mimic-arm-girl {
+  0%, 27%, 94%, 100% { transform: rotate(0); }
+  43%, 75% { transform: rotate(58deg); }
+}
+
+/* ハイタッチ：近寄って手を合わせ、最後にそろって小さく跳ぶ。 */
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="highfive"] .mascot-actor--boy {
+  animation: trip-scene-highfive-boy 2.8s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="highfive"] .mascot-actor--girl {
+  animation: trip-scene-highfive-girl 2.8s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="highfive"] .mascot-character--boy .mascot-arm--right {
+  animation: trip-scene-highfive-hand-boy 2.8s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="highfive"] .mascot-character--girl .mascot-arm--left {
+  animation: trip-scene-highfive-hand-girl 2.8s ease-in-out both;
+}
+@keyframes trip-scene-highfive-boy {
+  0%, 5%, 96%, 100% { transform: translate(0, 0) rotate(0); }
+  23%, 55% { transform: translate(4px, 0) rotate(2deg); }
+  65%, 86% { transform: translate(2px, 0) rotate(0); }
+  75% { transform: translate(2px, -6px) rotate(-2deg); }
+}
+@keyframes trip-scene-highfive-girl {
+  0%, 5%, 96%, 100% { transform: translate(0, 0) rotate(0); }
+  23%, 55% { transform: translate(-4px, 0) rotate(-2deg); }
+  65%, 86% { transform: translate(-2px, 0) rotate(0); }
+  75% { transform: translate(-2px, -6px) rotate(2deg); }
+}
+@keyframes trip-scene-highfive-hand-boy {
+  0%, 10%, 76%, 100% { transform: rotate(0); }
+  34%, 52% { transform: rotate(-118deg); }
+  60% { transform: rotate(-95deg); }
+}
+@keyframes trip-scene-highfive-hand-girl {
+  0%, 15%, 76%, 100% { transform: rotate(0); }
+  37%, 52% { transform: rotate(118deg); }
+  60% { transform: rotate(95deg); }
+}
+
+/* 振り向くとピタッ。足踏みも止めて、止まった瞬間をはっきり見せる。 */
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="freeze"] .mascot-limb,
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="freeze"] .mascot-body {
+  animation-play-state: paused;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="freeze"] .mascot-actor--boy {
+  animation: trip-scene-freeze-boy 3.6s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="freeze"] .mascot-actor--girl {
+  animation: trip-scene-freeze-girl 3.6s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="freeze"] .mascot-eyes--boy {
+  animation: trip-scene-freeze-eyes 3.6s steps(1, end) both;
+}
+@keyframes trip-scene-freeze-boy {
+  0%, 9%, 85%, 100% { transform: rotate(0); }
+  22%, 39% { transform: rotate(-5deg); }
+  44%, 66% { transform: rotate(5deg); }
+  74% { transform: rotate(-2deg); }
+}
+@keyframes trip-scene-freeze-girl {
+  0%, 8%, 100% { transform: translate(0, 0) rotate(0); }
+  24% { transform: translate(-2px, -3px) rotate(-2deg); }
+  37% { transform: translate(-4px, 0) rotate(-4deg); }
+  42%, 68% { transform: translate(-4px, 0) rotate(-4deg); }
+  81% { transform: translate(-2px, -5px) rotate(2deg); }
+  93% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes trip-scene-freeze-eyes {
+  0%, 72%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-1.5px); }
+  42% { transform: translateX(1.5px); }
+}
+
+/* 決めポーズ：順番に手をあげて、最後は2人でポーズ。 */
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="pose"] .mascot-actor--boy {
+  animation: trip-scene-pose-boy 3s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="pose"] .mascot-actor--girl {
+  animation: trip-scene-pose-girl 3s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="pose"] .mascot-character--boy .mascot-arm--left {
+  animation: trip-scene-pose-arm-boy 3s ease-in-out both;
+}
+:is(.trip-mascot, .mp-stage)[data-mascot-scene="pose"] .mascot-character--girl .mascot-arm--right {
+  animation: trip-scene-pose-arm-girl 3s ease-in-out both;
+}
+@keyframes trip-scene-pose-boy {
+  0%, 6%, 93%, 100% { transform: translateY(0) rotate(0); }
+  17% { transform: translateY(-5px) rotate(-4deg); }
+  28%, 75% { transform: translateY(0) rotate(-5deg); }
+}
+@keyframes trip-scene-pose-girl {
+  0%, 25%, 93%, 100% { transform: translateY(0) rotate(0); }
+  37% { transform: translateY(-5px) rotate(4deg); }
+  48%, 75% { transform: translateY(0) rotate(5deg); }
+}
+@keyframes trip-scene-pose-arm-boy {
+  0%, 6%, 93%, 100% { transform: rotate(0); }
+  24%, 75% { transform: rotate(135deg); }
+}
+@keyframes trip-scene-pose-arm-girl {
+  0%, 25%, 93%, 100% { transform: rotate(0); }
+  45%, 75% { transform: rotate(-135deg); }
+}
 .trip-mascot.is-paused .mascot-actor,
-.trip-mascot.is-paused .mascot-eyes { animation-play-state: paused; }
+.trip-mascot.is-paused .mascot-eyes,
+.mp-stage.is-paused .mascot-limb,
+.mp-stage.is-paused .mascot-body,
+.mp-stage.is-paused .mascot-actor,
+.mp-stage.is-paused .mascot-eyes { animation-play-state: paused; }
 
 
 @media (max-width: 720px) {
