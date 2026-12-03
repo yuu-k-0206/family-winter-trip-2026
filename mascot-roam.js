@@ -33,7 +33,7 @@
 
   function create({mascot,sprite,sceneController,updateScenes,reduced,hideBubble}) {
     if (!Element.prototype.animate) return null;
-    let enabled = true, timer, active = false, animations = [], visitors = [], turn = 0, closed = false;
+    let enabled = true, timer, active = false, animations = [], visitors = [], turn = 0, closed = false, suspended = false;
     let lastZone = null;
     try { enabled = localStorage.getItem('family-trip-roaming') !== 'off'; } catch (_) {}
     const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'roam-toggle';
@@ -65,12 +65,12 @@
     const call = document.createElement('span'); call.className = 'trip-mascot-call'; call.textContent = '2人を呼ぶ'; call.setAttribute('aria-hidden','true');
     mascot.querySelector('.trip-mascot-talk')?.append(call);
 
-    const busy = () => document.hidden || closed || reduced?.matches || !enabled ||
+    const busy = () => document.hidden || closed || suspended || reduced?.matches || !enabled ||
       mascot.querySelector('.trip-mascot-bubble:not([hidden])') || mascot.contains(document.activeElement) ||
       document.activeElement?.matches('input,select,textarea,[contenteditable="true"]');
     const schedule = (delay = 22000) => {
       clearTimeout(timer);
-      if (!document.hidden && !closed && enabled && !reduced?.matches) timer = setTimeout(() => start(),delay);
+      if (!document.hidden && !closed && !suspended && enabled && !reduced?.matches) timer = setTimeout(() => start(),delay);
     };
     const finish = (reschedule = true) => {
       for (const animation of animations) animation.cancel(); animations=[];
@@ -105,7 +105,8 @@
     };
     const selectManualPlan = () => {
       const viewport=measureViewport();
-      const dockTop=Math.min(viewport.bottom,...[mascot,fixedPlay].map(node=>node.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0).map(rect=>rect.top));
+      const playLaunch = document.querySelector('.bottom-nav .mascot-play-launch');
+      const dockTop=Math.min(viewport.bottom,...[mascot,fixedPlay,playLaunch].filter(Boolean).map(node=>node.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0).map(rect=>rect.top));
       const result=manualPlan(viewport,dockTop,turn%2===1);
       return result?{result,zone:null}:null;
     };
@@ -176,7 +177,11 @@
     if(reduced?.addEventListener) reduced.addEventListener('change',()=>{interrupt();refresh();});
     else reduced?.addListener(()=>{interrupt();refresh();});
     refresh();schedule(10000);
-    return {interrupt,isActive:()=>active};
+    return {interrupt,isActive:()=>active,setSuspended(value) {
+      suspended=Boolean(value); clearTimeout(timer);
+      if (suspended) { if (active) finish(false); sceneController?.stop(); }
+      else { updateScenes(); schedule(10000); }
+    }};
   }
   window.MASCOT_ROAM = Object.freeze({plan,manualPlan,intersects,create});
 })();

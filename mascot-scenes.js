@@ -1,11 +1,18 @@
 /* 自動掛け合いのタイミングを制御。会話内容や旅行データから独立。 */
 (() => {
   'use strict';
-  const SCENES = Object.freeze(['glance', 'poke', 'cheer']);
+  const SCENES = Object.freeze(['glance', 'poke', 'cheer', 'mimic', 'highfive', 'freeze', 'pose']);
   // 最短・最長を同値にして待機を5秒に固定。演出の種類だけはランダム抽選。
   const MIN_DELAY_MS = 5000;
   const MAX_DELAY_MS = 5000;
   const DURATION_MS = 2200;
+  // 動作の間合いをCSSと揃える。既存3種の長さは変更しない。
+  const SCENE_DURATIONS = Object.freeze({
+    glance: DURATION_MS, poke: DURATION_MS, cheer: DURATION_MS,
+    mimic: 3400, highfive: 2800, freeze: 3600, pose: 3000
+  });
+  const durationFor = scene => Object.hasOwn(SCENE_DURATIONS, scene)
+    ? SCENE_DURATIONS[scene] : DURATION_MS;
 
   function create({ onScene, random = Math.random, setTimer = setTimeout, clearTimer = clearTimeout }) {
     if (typeof onScene !== 'function') throw new TypeError('onScene is required');
@@ -40,12 +47,14 @@
         const next = choices[Math.floor(sample() * choices.length)];
         previous = next;
         show(next);
+        // onScene側が表示直後に中断した場合も、残るタイマーを作らない。
+        if (!running || active !== next) return;
         endTimer = setTimer(() => {
           endTimer = null;
           if (!running) return;
           show(null);
           schedule();
-        }, DURATION_MS);
+        }, durationFor(next));
       }, wait);
     };
     return Object.freeze({
@@ -67,5 +76,5 @@
       }
     });
   }
-  window.MASCOT_SCENES = Object.freeze({ create, SCENES, MIN_DELAY_MS, MAX_DELAY_MS, DURATION_MS });
+  window.MASCOT_SCENES = Object.freeze({ create, SCENES, MIN_DELAY_MS, MAX_DELAY_MS, DURATION_MS, SCENE_DURATIONS, durationFor });
 })();
