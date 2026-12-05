@@ -82,7 +82,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
  await page.clock.runFor(1);assert.equal(await bubble.isVisible(),false);
  await button.tap();await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));assert.equal(await bubble.isVisible(),false);
  await page.emulateMedia({reducedMotion:'reduce'});
- assert.equal(await page.locator('.trip-mascot .mascot-leg--left').evaluate(e=>getComputedStyle(e).animationName),'none');
+ assert.deepEqual(await page.locator('.trip-mascot .mascot-leg--left').evaluateAll(legs=>legs.map(leg=>getComputedStyle(leg).animationName)),['none','none']);
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.locator('.bottom-nav').evaluate(e=>e.style.paddingBottom='39px');
  await page.waitForFunction(()=>Math.abs(document.querySelector('.bottom-nav').getBoundingClientRect().top-document.querySelector('.trip-mascot').getBoundingClientRect().bottom-12)<0.1);

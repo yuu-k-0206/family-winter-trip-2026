@@ -1,0 +1,64 @@
+.mp-reverse-roles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+.mp-reverse-roles button::before {
+  content: '';
+  display: inline-block;
+  width: .65em;
+  height: .65em;
+  margin-right: .3em;
+  background: #4c9ca5;
+  border-radius: 2px;
+}
+.mp-reverse-roles button[data-who="girl"]::before { background: #cc7c92; }
+.mp-reverse-roles button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #477168; }
+.mp-reverse-go {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 8;
+  padding-inline: 12px;
+  background: #fffef6;
+  border-color: #789d8b;
+}
+.mp-stage[data-reverse-phase] .mp-character {
+  width: 46px;
+  height: 92px;
+}
+.mp-stage[data-reverse-phase="choose"] .mp-character[data-reverse-role="hider"]:not([hidden]) {
+  pointer-events: auto;
+  cursor: grab;
+}
+.mp-stage[data-reverse-phase] .mp-prop { display: none; }
+.mp-stage[data-reverse-phase] .mp-cover:disabled { opacity: 1; }
+.mp-stage[data-reverse-phase] .mp-cover[data-drop],
+.mp-stage[data-reverse-phase="ready"] .mp-cover[data-chosen] {
+  outline: 2px dashed #527d70;
+  outline-offset: -2px;
+}
+.mp-stage .mp-character[data-action="count"] .mascot-arm--left { transform: rotate(-152deg); }
+.mp-stage .mp-character[data-action="count"] .mascot-arm--right { transform: rotate(152deg); }
+.mp-stage .mp-character[data-action="count"] .mp-actor-motion::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  top: 34%;
+  width: 19%;
+  height: 8%;
+  background: #e7b982;
+  box-shadow: .70em 0 0 #e7b982;
+}
+.mp-stage .mp-character[data-action="count"][data-who="girl"] .mp-actor-motion::after {
+  top: 37%;
+  background: #f3d6ad;
+  box-shadow: .70em 0 0 #f3d6ad;
+}
+.mp-stage .mp-character[data-action="look"] .mp-actor-motion { transform: rotate(-7deg); }
+.mp-stage .mp-character[data-action="look"] .mascot-eyes { transform: translateX(-2px); }
+@media (max-height: 500px) and (min-width: 500px) {
+  .mp-stage[data-reverse-phase] .mp-character { width: 44px; height: 78px; }
+}
