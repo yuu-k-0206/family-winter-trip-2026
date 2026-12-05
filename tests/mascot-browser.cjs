@@ -113,13 +113,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
  console.log('PASS: spontaneous scenes, interruption on tap, reduced-motion disables scenes');
  // Chromium can suppress the first compatibility click after a touch drag.
  // Check the next touch itself, with no second tap or keyboard fallback.
- const playPage=await context.newPage();
+ const playContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const playPage=await playContext.newPage();
  playPage.on('pageerror',error=>errors.push(error.message));
  await playPage.goto(base+'index.html');
  await playPage.locator('.bottom-nav .mascot-play-launch').tap();
  await playPage.locator('button.mp-mode[data-mode="hide"]').tap();
  await playPage.locator('.mp-hide-roles [data-hide-role="hide"]').tap();
- const touch=await context.newCDPSession(playPage);
+ const touch=await playContext.newCDPSession(playPage);
  const sendTouch=(type,touchPoints)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints});
  async function fingerCenter(selector,id) {
   const box=await playPage.locator(selector).boundingBox();
@@ -141,7 +142,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
  await playPage.locator('.mp-reverse-go').tap();
  await playPage.waitForFunction(()=>document.querySelector('.mp-stage').dataset.reversePhase==='found',null,{timeout:10000});
  assert.match(await playPage.locator('.mp-status').innerText(),/小屋で、みつけた/);
- await playPage.close();
+ await playContext.close();
  console.log('PASS: two-touch cancellation, touch drag into the hut, first touch starts search, reunion');
  assert.deepEqual(errors,[]);
  fs.writeFileSync(path.join(evidence,'results.json'),JSON.stringify({browser:await browser.version(),records,errors,behavior:'PASS'},null,2));
