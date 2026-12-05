@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../mascot-play.js',import.meta.url),'utf8');
+const hideSources = ['mascot-hide.js', 'mascot-hide-together.js'].map(name => readFileSync(new URL('../' + name, import.meta.url), 'utf8'));
 const context={window:{}};
 runInNewContext(source,context);
 const core=context.window.MASCOT_PLAY_CORE;
@@ -107,6 +108,7 @@ function fixture() {
       this.classList={toggle:(name,on)=>{const classes=new Set(this.className.split(' ').filter(Boolean));if(on)classes.add(name);else classes.delete(name);this.className=[...classes].join(' ');}};
     }
     append(...nodes){for(const node of nodes){node.parentElement=this;this.children.push(node);}}
+    replaceChildren(...nodes){for(const old of this.children)old.parentElement=null;this.children=[];this.append(...nodes);}
     remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.isConnected=false;}
     setAttribute(key,value){this.attrs[key]=String(value);if(key==='open')this.open=true;}
     getAttribute(key){return this.attrs[key]??null;}
@@ -139,19 +141,27 @@ function fixture() {
   doc.body.append(main,nav,controls);
   doc.querySelector=selector=>doc.body.querySelector(selector);
   const view={dialog:node('dialog','mascot-play'),stage:node('div','mp-stage'),close:node('button'),title:node('h2'),status:node('p'),hint:node('p'),snowball:node('button','mp-snowball'),snowman:node(),footprint:node(),toolbar:node(),propTray:node(),sceneButton:node('button'),hideButton:node('button'),resetButton:node('button'),propMarkup:{none:'',flag:'flag',pinwheel:'pinwheel',shovel:'shovel'}};
+  view.hideRoles = node();
+  view.hideRoleButtons = ['find','hide'].map(role => {
+    const button = node('button');
+    button.dataset.hideRole = role;
+    view.hideRoles.append(button);
+    return button;
+  });
   view.snowball.offsetWidth=view.snowball.offsetHeight=46;
-  view.actors=['boy','girl'].map(who=>{const root=node('button','mp-character'),bubble=node(),prop=node();root.dataset.who=who;root.append(bubble,prop);return {root,motion:node(),svg:node(),prop,bubble,who};});
-  view.covers=Array.from({length:4},(_,i)=>{const cover=node('button','mp-cover');cover.dataset.cover=String(i);cover.offsetWidth=72;cover.offsetHeight=88;cover.setAttribute('aria-label','place '+i);return cover;});
+  view.actors=['boy','girl'].map(who=>{const root=node('button','mp-character'),bubble=node(),prop=node();root.setAttribute('aria-label',who==='boy'?'青い服の子':'ピンクの服の子');root.dataset.who=who;root.append(bubble,prop);return {root,motion:node(),svg:node(),prop,bubble,who};});
+  view.covers=Array.from({length:4},(_,i)=>{const cover=node('button','mp-cover');cover.dataset.cover=String(i);cover.offsetWidth=72;cover.offsetHeight=88;cover.setAttribute('aria-label','place '+i);cover.append(node('span','mp-cover-peek'));return cover;});
   view.modeButtons=['grab','scene','snow','follow','hide','props'].map(mode=>{const button=node('button');button.dataset.mode=mode;return button;});
   view.actorButtons=['boy','girl'].map(who=>{const button=node('button');button.dataset.who=who;return button;});
   view.propButtons=['none','flag','pinwheel','shovel'].map(prop=>{const button=node('button');button.dataset.prop=prop;return button;});
   view.stage.append(...view.covers,...view.actors.map(actor=>actor.root),view.snowball,view.snowman,view.footprint);
   view.propTray.append(...view.actorButtons,...view.propButtons);
-  view.dialog.append(view.close,view.stage,...view.modeButtons,view.propTray,view.sceneButton,view.hideButton,view.resetButton);
+  view.dialog.append(view.close,view.stage,...view.modeButtons,view.hideRoles,view.propTray,view.sceneButton,view.hideButton,view.resetButton);
   const reduced={...events(),matches:false};
   const window={...events(),scrollX:0,scrollY:320,scrollTo(value){this.scrollX=value.left;this.scrollY=value.top;},MASCOT_PLAY_VIEW:{create(){doc.body.append(view.dialog);return view;}},MASCOT_SCENES:{durationFor:()=>2800}};
   const setTimer=(fn,delay)=>{tasks.set(++nextTimer,{fn,at:now+delay});return nextTimer;};
   const sandbox={window,document:doc,performance:{now:()=>now},setTimeout:setTimer,clearTimeout:id=>tasks.delete(id),requestAnimationFrame:fn=>setTimer(()=>fn(now),16),cancelAnimationFrame:id=>tasks.delete(id)};
+  for (const moduleSource of hideSources) runInNewContext(moduleSource, sandbox);
   runInNewContext(source,sandbox);
   const controller=window.MASCOT_PLAY.create({sprite:{},suspend(){suspended++;},resume(){resumed++;},reduced});
   const launch=nav.children[0];
@@ -198,6 +208,20 @@ function fixture() {
   assert.equal(f.doc.activeElement,f.launch);assert.equal(f.view.dialog.open,false);
   f.controller.open();assert.equal(f.suspended,2);assert.ok(f.view.actors.every(actor=>!actor.root.hidden));
   f.controller.close();
+}
+// A real dialog queues its native close event; a quick reopen can happen first.
+{
+  const f = fixture();
+  f.view.dialog.close = () => { f.view.dialog.open = false; };
+  f.controller.open();
+  f.controller.close();
+  f.controller.open();
+  f.view.dialog.fire('close');
+  assert.equal(f.controller.isOpen(), true, 'the old native event cannot close the new session');
+  assert.equal(f.main.inert, true);
+  assert.equal(f.resumed, 1, 'the reopened playground still owns background suspension');
+  f.controller.close();
+  assert.equal(f.main.inert, false);
 }
 {
   const f=fixture();f.controller.open();f.mode('snow');
@@ -255,4 +279,153 @@ function fixture() {
   assert.equal(f.view.dialog.getAttribute('aria-modal'),'true','native-dialog fallback retains modal semantics');
   f.controller.close();assert.equal(f.tasks.size,0);
 }
+// A child can ask for help or finish unassisted. The rabbit is an optional fourth interaction.
+{
+  const f = fixture();
+  f.controller.open();
+  f.mode('hide');
+  for (let round = 1; round <= 3; round++) {
+    const occupied = f.view.covers.filter(cover => cover.dataset.who);
+    const empty = f.view.covers.find(cover => !cover.dataset.who);
+    assert.deepEqual(occupied.map(cover => cover.dataset.peek).sort(), ['boot', 'hat']);
+    f.click(empty);
+    assert.equal(empty.dataset.rustle, 'yes');
+    assert.equal(f.view.stage.dataset.hideRound, 'search');
+    await f.advance(800);
+    assert.equal(empty.dataset.rustle, undefined);
+
+    f.click(occupied[0]);
+    const helper = f.view.actors.find(actor => !actor.root.hidden);
+    assert.equal(helper.root.tabIndex, 0);
+    assert.equal(helper.root.dataset.hideRole, 'helper');
+    f.click(helper.root);
+    assert.equal(helper.root.dataset.action, 'hide-point');
+    assert.equal(occupied[1].dataset.hint, 'peek');
+    await f.advance(1500);
+    assert.equal(occupied[1].dataset.hint, undefined);
+    assert.equal(f.view.actors.filter(actor => actor.root.hidden).length, 1, 'a hint never solves the game');
+
+    f.click(occupied[1]);
+    assert.equal(f.view.stage.dataset.hideRound, 'found');
+    await f.advance(700);
+    if (round === 2) assert.equal(f.view.stage.dataset.mascotScene, 'highfive', 'second reunion has a different response');
+    await f.advance(3000);
+    const pile = f.view.covers[2];
+    if (round === 3) {
+      assert.equal(pile.dataset.rabbit, 'waiting');
+      f.click(pile);
+      assert.equal(pile.dataset.rabbit, 'found');
+      assert.match(f.view.status.textContent, /雪うさぎ/);
+    } else {
+      assert.equal(pile.dataset.rabbit, undefined);
+      f.view.hideButton.fire('click');
+    }
+  }
+  f.mode('follow');
+  assert.ok(f.view.covers.every(cover => !cover.dataset.rabbit && !cover.dataset.hint));
+  assert.ok(f.view.actors.every(actor => !actor.root.dataset.hideRole));
+  f.controller.close();
+  await f.advance(5000);
+  assert.equal(f.tasks.size, 0);
+}
+// Hovering over the other child triggers one jump per drag and still leads to the old high five.
+{
+  const f = fixture();
+  f.controller.open();
+  const [held, buddy] = f.view.actors.map(actor => actor.root);
+  f.pointer('pointerdown', held);
+  f.pointer('pointermove', held, 1, {clientX:120, clientY:60});
+  assert.equal(buddy.dataset.action, 'look-up');
+  f.pointer('pointermove', held, 1, {clientX:240, clientY:60});
+  await f.advance(180);
+  assert.equal(buddy.dataset.action, 'reach-up');
+  await f.advance(600);
+  f.pointer('pointermove', held, 1, {clientX:240, clientY:60});
+  await f.advance(180);
+  assert.equal(buddy.dataset.action, 'look-up', 'holding over the same child cannot repeat the jump');
+  f.pointer('pointerup', held);
+  await f.advance(1050);
+  assert.equal(f.view.stage.dataset.mascotScene, 'highfive');
+  f.controller.close();
+}
+
+// Moving the destination reverses which child leads. A new request supersedes the current one.
+{
+  const f = fixture();
+  f.controller.open();
+  f.mode('follow');
+  const [left, right] = f.view.actors.map(actor => actor.root);
+  const call = (x, y) => f.view.stage.fire('click', {target:f.view.stage, detail:0, clientX:x, clientY:y});
+  call(340, 240);
+  assert.equal(right.dataset.action, 'walk');
+  assert.equal(left.dataset.action, 'idle');
+  await f.advance(550);
+  assert.match(right.dataset.action, /^wait-(left|right)$/);
+  call(5, 230);
+  assert.equal(left.dataset.action, 'walk');
+  assert.equal(right.dataset.action, 'idle');
+  await f.advance(1250);
+  assert.match(f.view.status.textContent, /ついたよ/);
+  call(75, 230);
+  assert.match(f.view.status.textContent, /ちょこっと/);
+  f.controller.close();
+  await f.advance(2000);
+  assert.equal(f.tasks.size, 0);
+}
+
+// Role selection, a cancelled drag, hide by keyboard, replay and leaving during the return trip.
+{
+  const f = fixture();
+  f.controller.open();
+  f.mode('hide');
+  f.view.hideRoleButtons[1].fire('click');
+  const {stage, covers, actors} = f.view;
+  const roleButtons = f.view.dialog.querySelector('.mp-reverse-roles').children;
+  const go = stage.querySelector('.mp-reverse-go');
+  roleButtons[1].fire('click');
+  assert.equal(actors[1].root.dataset.reverseRole, 'hider');
+  assert.equal(actors[0].root.dataset.action, 'count');
+  f.pointer('pointerdown', actors[1].root, 2);
+  assert.equal(actors[1].root.dataset.action, 'lifted');
+  f.pointer('pointercancel', actors[1].root, 2);
+  assert.equal(actors[1].root.hidden, false);
+  assert.equal(stage.captured.size, 0);
+  f.click(covers[3]);
+  assert.equal(stage.dataset.reversePhase, 'ready');
+  assert.equal(actors[1].root.hidden, true);
+  assert.equal(f.doc.activeElement, go);
+  go.fire('click');
+  go.fire('click');
+  assert.equal(stage.dataset.reversePhase, 'seek');
+  await f.advance(1550);
+  assert.equal(actors[0].root.dataset.action, 'look', 'seeker pauses after running past the hider');
+  await f.advance(1450);
+  assert.equal(stage.dataset.reversePhase, 'found');
+  assert.ok(actors.every(actor => !actor.root.hidden));
+  go.fire('click');
+  assert.equal(stage.dataset.reversePhase, 'choose');
+  assert.equal(actors[0].root.dataset.reverseRole, 'hider', 'roles swap after a completed search');
+  const positions = coverLayout(stage.clientWidth, stage.clientHeight, 72, 88);
+  covers.forEach((cover, i) => {
+    const {x, y} = positions[i];
+    cover.getBoundingClientRect = () => ({left:x, top:y, right:x+72, bottom:y+88});
+  });
+  const drop = {clientX:positions[0].x+36, clientY:positions[0].y+44};
+  f.pointer('pointerdown', actors[0].root, 4);
+  f.pointer('pointermove', actors[0].root, 4, drop);
+  assert.equal(covers[0].dataset.drop, 'true');
+  f.pointer('pointerup', actors[0].root, 4, drop);
+  assert.equal(covers[0].dataset.chosen, 'true', 'dropping on a cover selects the correct hiding place');
+  assert.equal(stage.captured.size, 0);
+  go.fire('click');
+  f.view.hideRoleButtons[0].fire('click');
+  assert.equal(stage.dataset.hideRound, 'search');
+  await f.advance(5000);
+  assert.equal(stage.dataset.reversePhase, undefined);
+  assert.ok(actors.every(actor => actor.root.hidden));
+  assert.ok(covers.every(cover => !cover.disabled), 'the new normal game accepts input on every cover');
+  f.controller.close();
+  assert.equal(f.tasks.size, 0);
+}
 console.log('PASS: duplicate initialization/open/close, scroll/focus restoration, multi-touch and pointer cancellation, mid-animation mode changes, snowman completion, hide/reveal/restart, prop-effect cleanup, hidden-page cleanup, resize, reduced-motion completion, dialog failure recovery/fallback, and lost pointer capture');
+console.log('PASS: helper hints, optional rabbit, alternate reunions, lift-and-reach, follow leader choice, reverse hide and seek, replay and interruption');

@@ -141,6 +141,16 @@
       node.setAttribute('aria-pressed', String(prop === 'none')); propRow.append(node); return node;
     });
     propTray.append(whoRow, propRow);
+    const hideRoles = element('div', 'mp-hide-roles');
+    hideRoles.hidden = true;
+    hideRoles.setAttribute('role', 'group');
+    hideRoles.setAttribute('aria-label', 'かくれんぼの遊び方');
+    const hideRoleButtons = [['find', 'ふたりをさがす'], ['hide', 'きみがかくす']].map(([role, label]) => {
+      const node = iconButton('mp-recipient', role === 'find' ? icons.hide : icons.grab, label);
+      node.dataset.hideRole = role;
+      hideRoles.append(node);
+      return node;
+    });
     const actions = element('div', 'mp-actions');
     const sceneButton = button('mp-action-button', 'もういっかい'); sceneButton.dataset.action = 'scene'; sceneButton.hidden = true;
     const hideButton = button('mp-action-button', 'もういっかい かくれる'); hideButton.dataset.action = 'hide'; hideButton.hidden = true;
@@ -151,10 +161,10 @@
     footer.append(element('span', 'mp-footer-note', 'ふたりと、ゆっくり。'));
     const resetButton = iconButton('mp-reset', icons.reset, 'はじめから'); footer.append(resetButton);
     const stageFrame = element('div', 'mp-stage-frame'); stageFrame.append(stage);
-    content.append(hint, toolbar, propTray, actions, status, footer);
+    content.append(hint, toolbar, hideRoles, propTray, actions, status, footer);
     dialog.append(header, stageFrame, content); document.body.append(dialog);
     return {dialog, stage, close, title, status, hint, actors, snowball, snowman, footprint, covers,
-      modeButtons, propButtons, actorButtons, sceneButton, hideButton, resetButton, toolbar, propTray, propMarkup};
+      modeButtons, propButtons, actorButtons, sceneButton, hideButton, hideRoles, hideRoleButtons, resetButton, toolbar, propTray, propMarkup};
   }
   window.MASCOT_PLAY_VIEW = Object.freeze({ create, propMarkup });
 })();

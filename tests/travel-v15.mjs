@@ -76,9 +76,25 @@ assert.equal(r.plan({...zone,top:30},viewport),null,'sticky header');
 assert.equal(r.plan({...zone,left:-5},viewport),null,'offscreen');
 assert.equal(r.plan(zone,viewport,[{left:180,right:200,top:200,bottom:310}]),null,'path blocked between clear endpoints');
 assert.ok(r.plan(zone,viewport,[{left:0,right:5,top:0,bottom:5}]));
-for(let width=320;width<=1440;width+=40)for(const reverse of [false,true]) {
+for(let width=320;width<=1440;width+=40)for(const reverse of [false,true])for(const story of ['chase','together','echo']) {
   const v={width,height:844,top:64,bottom:770},z={left:17,top:200,width:width-34,height:112};
-  const p=r.plan(z,v,[],reverse);assert.ok(p);
+  const p=r.plan(z,v,[],reverse,story);assert.ok(p);
+  if (story !== 'chase') {
+    const overlay = r.manualPlan(v, 700, reverse, story);
+    assert.deepEqual(plain(overlay.paths.map(path => path.map(f => f.offset))), plain(p.paths.map(path => path.map(f => f.offset))));
+    const [leader, follower] = p.paths;
+    const frame = (track, offset) => track.find(f => f.offset === offset);
+    if (story === 'together') {
+      assert.equal(frame(leader,.32).x, frame(leader,.52).x, 'leader waits at the meeting point');
+      assert.notEqual(frame(follower,.32).x, frame(follower,.52).x, 'buddy catches up');
+      assert.ok(Math.abs(frame(leader,.64).x-frame(follower,.64).x) >= p.width, 'two visible silhouettes');
+      assert.equal(frame(leader,.64).y, frame(follower,.64).y);
+      assert.ok(frame(leader,.64).y < frame(leader,.58).y, 'pair hops together');
+    } else {
+      assert.ok(frame(leader,.37).y < frame(follower,.37).y, 'first child hops');
+      assert.ok(frame(leader,.49).y > frame(follower,.49).y, 'other child copies the hop');
+    }
+  }
   for(const path of p.paths)for(let n=1;n<path.length;n++)for(let t=0;t<=1;t+=.1){
     const x=path[n-1].x+(path[n].x-path[n-1].x)*t,y=path[n-1].y+(path[n].y-path[n-1].y)*t;
     assert.ok(x>=p.corridor.left-.001&&x+p.width<=p.corridor.right+.001);

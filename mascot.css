@@ -411,6 +411,17 @@
 .mascot-visitor svg { display:block; width:100%; height:100%; overflow:visible; }
 .mascot-visitor .mascot-limb { animation-duration:.32s; }
 .mascot-visitor .mascot-body { animation-duration:.16s; }
+/* The stopped leader glances back as the other child catches up. */
+.roam-wait-for-buddy .mascot-actor { animation: roam-look-back var(--walk-duration) linear both; }
+.roam-wait-for-buddy .mascot-eyes { animation: roam-glance-back var(--walk-duration) linear both; }
+@keyframes roam-look-back {
+  0%, 32%, 56%, 100% { transform: rotate(0); }
+  36%, 51% { transform: rotate(calc(var(--look-back) * 7deg)); }
+}
+@keyframes roam-glance-back {
+  0%, 32%, 56%, 100% { transform: translateX(0); }
+  35%, 52% { transform: translateX(calc(var(--look-back) * 2.5px)); }
+}
 .trip-mascot-call { display:none; font-size:10px; line-height:1.5; padding:8px 5px; border:1px solid #a8b7af; border-radius:15px; color:#385761; background:#fffdf2; box-shadow:0 2px 8px #21363218; }
 .trip-mascot.is-roaming .trip-mascot-sprite { opacity:0; }
 .trip-mascot.is-roaming .trip-mascot-call { display:block; }

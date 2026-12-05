@@ -1,0 +1,144 @@
+/* Regular hide-and-seek. The cover buttons keep their full hit areas. */
+.mp-hide-rabbit { display: none; }
+.mp-stage[data-hide-round] .mp-cover[data-who] .mp-cover-peek {
+  display: block;
+  top: 43%;
+  right: auto;
+  left: 12%;
+  width: 40%;
+  height: 34%;
+  z-index: -1;
+  background: none;
+  border: 0;
+  transform-origin: 70% 95%;
+  animation: hide-peep 5.6s ease-in-out infinite;
+}
+.mp-stage[data-hide-round] .mp-cover[data-who="girl"] .mp-cover-peek {
+  left: auto;
+  right: 12%;
+  animation-delay: -2.9s;
+  --peek-distance: 6px;
+  --peek-tilt: 10deg;
+}
+.mp-stage[data-hide-round] .mp-cover[data-cover="2"] .mp-cover-peek { top: 41%; }
+.mp-stage[data-hide-round] .mp-cover[data-peek="boot"] .mp-cover-peek {
+  top: 74%;
+  left: 4%;
+  width: 29%;
+  height: 24%;
+}
+.mp-stage[data-hide-round] .mp-cover[data-peek="boot"][data-who="girl"] .mp-cover-peek { left: auto; right: 4%; }
+.mp-stage[data-hide-round] .mp-cover-peek svg { height: 100%; width: 100%; }
+@keyframes hide-peep {
+  0%, 52%, 100% { transform: translateX(0) rotate(0); }
+  63%, 78% { transform: translateX(var(--peek-distance, -6px)) rotate(var(--peek-tilt, -10deg)); }
+  83% { transform: translateX(0) rotate(0); }
+}
+.mp-stage[data-hide-round] .mp-cover[data-hint] .mp-cover-peek {
+  animation: none;
+  transform: translateX(var(--peek-distance, -6px)) rotate(var(--peek-tilt, -10deg));
+}
+.mp-stage[data-hide-round] .mp-character[data-hide-role="helper"]:not([hidden]) { pointer-events: auto; }
+.mp-stage[data-hide-round="search"] .mp-cover:not([data-found="yes"]) { z-index: 7; }
+.mp-stage[data-hide-round] .mp-character[data-hide-look="left"] {
+  --look-tilt: -7deg;
+  --eye-offset: -2px;
+}
+.mp-stage[data-hide-round] .mp-character[data-hide-look="right"] {
+  --look-tilt: 7deg;
+  --eye-offset: 2px;
+}
+.mp-stage[data-hide-round] .mp-character[data-hide-role="helper"][data-action="idle"] .mp-actor-motion {
+  animation: hide-look-around 5.4s ease-in-out infinite;
+}
+.mp-stage[data-hide-round] .mp-character[data-hide-role="helper"][data-action="idle"] .mascot-eyes {
+  animation: hide-glance 5.4s ease-in-out infinite;
+}
+@keyframes hide-look-around {
+  0%, 48%, 100% { transform: rotate(0); }
+  58%, 76% { transform: rotate(var(--look-tilt)); }
+}
+@keyframes hide-glance {
+  0%, 45%, 100% { transform: translateX(0); }
+  53%, 77% { transform: translateX(var(--eye-offset)); }
+}
+.mp-stage[data-hide-round] .mp-character[data-action="hide-point"] .mp-actor-motion { transform: rotate(var(--look-tilt)); }
+.mp-stage[data-hide-round] .mp-character[data-action="hide-point"] .mascot-eyes { transform: translateX(var(--eye-offset)); }
+.mp-stage[data-hide-round] .mp-character[data-action="hide-point"][data-hide-look="left"] .mascot-arm--left { transform: rotate(95deg); }
+.mp-stage[data-hide-round] .mp-character[data-action="hide-point"][data-hide-look="right"] .mascot-arm--right { transform: rotate(-95deg); }
+
+/* Each empty place responds in its own material: falling snow, a nod, a ball or a door. */
+.mp-stage[data-hide-round] .mp-cover[data-rustle]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.mp-stage[data-hide-round] .mp-cover[data-cover="0"][data-rustle]::before {
+  left: 22%;
+  top: 26%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fcfff9;
+  border: 1px solid #b3cfca;
+  box-shadow: 9px 5px 0 -1px #edf7f1, 26px -4px 0 -1px #fff, 21px 7px 0 #e9f4ee;
+  animation: hide-branch-snow .74s ease-in both;
+}
+@keyframes hide-branch-snow {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(30px); opacity: 0; }
+}
+.mp-stage[data-hide-round] .mp-cover[data-cover="1"][data-rustle] > svg {
+  transform-origin: 50% 94%;
+  animation: hide-snowman-nod .65s ease-in-out;
+}
+@keyframes hide-snowman-nod {
+  30% { transform: rotate(-10deg) scaleY(.94); }
+  70% { transform: rotate(4deg); }
+}
+.mp-stage[data-hide-round] .mp-cover[data-cover="2"][data-rustle]::before {
+  top: 64%; left: 49%;
+  width: 15px; height: 15px;
+  border: 1px solid #a7c7c4;
+  border-bottom: 3px solid #bdd9d2;
+  border-radius: 50%;
+  background: white;
+  animation: hide-snow-roll .72s ease-in both;
+}
+@keyframes hide-snow-roll {
+  80%, 100% { transform: translate(20px, 11px) rotate(190deg); }
+  100% { opacity: .2; }
+}
+.mp-stage[data-hide-round] .mp-cover[data-cover="3"][data-rustle]::before {
+  top: 58%; left: 40%; width: 20%; height: 33%;
+  background: radial-gradient(circle at 79% 51%, #f4d397 0 9%, transparent 11%), #a57c55;
+  border: 1px solid #805f44;
+  transform-origin: left center;
+  animation: hide-door .74s ease-in-out both;
+}
+@keyframes hide-door {
+  0%, 100% { transform: perspective(60px) rotateY(0); }
+  40%, 68% { transform: perspective(60px) rotateY(-68deg); }
+}
+
+.mp-cover[data-rabbit="waiting"] .mp-hide-rabbit,
+.mp-cover[data-rabbit="found"] .mp-hide-rabbit {
+  display: block;
+  position: absolute;
+  width: 65%;
+  top: 5%;
+  left: 18%;
+  pointer-events: none;
+}
+.mp-cover .mp-hide-rabbit svg { width: 100%; height: auto; }
+.mp-cover[data-rabbit="waiting"] .mp-hide-rabbit {
+  top: 43%;
+  clip-path: inset(0 0 71% 0);
+}
+.mp-cover[data-rabbit="found"] .mp-hide-rabbit { animation: hide-rabbit-hop .8s ease-out both; }
+@keyframes hide-rabbit-hop {
+  from { transform: translateY(15px) scale(.7); }
+  48% { transform: translateY(-9px) rotate(-7deg); }
+  to { transform: translateY(0) rotate(0); }
+}

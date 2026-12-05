@@ -2,15 +2,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-const pages = ['index.html', 'hotel.html', 'schedule.html', 'budget.html', 'packing.html'];
+const pages = ['index', 'hotel', 'schedule', 'budget', 'packing', 'stamps'];
+const scripts = [
+  'mascot-dialogues.js?v=1.5.3', 'mascot-conversation.js?v=1.5.3',
+  'mascot-scenes.js?v=1.7.0', 'mascot-roam.js?v=1.7.0', 'mascot-play-view.js?v=1.7.0',
+  'mascot-hide.js?v=1.7.0', 'mascot-hide-together.js?v=1.7.0',
+  'mascot-play.js?v=1.7.0', 'mascot.js?v=1.7.0'
+];
+const styles = ['mascot.css', 'mascot-play.css', 'mascot-hide.css', 'mascot-hide-together.css'];
 for (const page of pages) {
-  const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8').replace(/\?v=\d+(?:\.\d+)+/g, '');
-  assert.equal(html.split('src="mascot.js"').length - 1, 1, page);
-  assert.ok(html.indexOf('src="mascot-dialogues.js"') < html.indexOf('src="mascot-conversation.js"'));
-  assert.ok(html.indexOf('src="mascot-conversation.js"') < html.indexOf('src="mascot-scenes.js"'));
-  assert.ok(html.indexOf('src="mascot-scenes.js"') < html.indexOf('src="mascot.js"'));
-  assert.equal(html.split('href="mascot.css"').length - 1, 1, page);
+  const html = readFileSync(new URL('../' + page + '.html', import.meta.url), 'utf8');
+  const loadedScripts = [...html.matchAll(/<script defer src="(mascot[^"]+)"/g)].map(match => match[1]);
+  const loadedStyles = [...html.matchAll(/<link rel="stylesheet" href="(mascot[^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(loadedScripts, scripts, page + ' loads the versioned controllers once, before initialization');
+  assert.deepEqual(loadedStyles, styles.map(name => name + '?v=1.7.0'), page + ' loads the matching mascot styles');
 }
+const guide = readFileSync(new URL('../guide.html', import.meta.url), 'utf8');
+assert.doesNotMatch(guide, /(?:src|href)="mascot[^"]+\.(?:js|css)/, 'printable guide stays independent of the playground');
 
 const source = readFileSync(new URL('../mascot.js', import.meta.url), 'utf8');
 const mascotCss = readFileSync(new URL('../mascot.css', import.meta.url), 'utf8');
@@ -82,4 +90,4 @@ initialize();
 initialize({ observer: false });
 initialize({ navPresent: false });
 initialize({ hidden: true });
-console.log('PASS: five pages, navigation resize and fallback, hidden-tab pause, decorative semantics, duplicate initialization');
+console.log('PASS: six mascot pages, printable guide, navigation resize and fallback, hidden-tab pause, decorative semantics, duplicate initialization');
