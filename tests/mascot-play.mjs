@@ -209,6 +209,20 @@ function fixture() {
   f.controller.open();assert.equal(f.suspended,2);assert.ok(f.view.actors.every(actor=>!actor.root.hidden));
   f.controller.close();
 }
+// A real dialog queues its native close event; a quick reopen can happen first.
+{
+  const f = fixture();
+  f.view.dialog.close = () => { f.view.dialog.open = false; };
+  f.controller.open();
+  f.controller.close();
+  f.controller.open();
+  f.view.dialog.fire('close');
+  assert.equal(f.controller.isOpen(), true, 'the old native event cannot close the new session');
+  assert.equal(f.main.inert, true);
+  assert.equal(f.resumed, 1, 'the reopened playground still owns background suspension');
+  f.controller.close();
+  assert.equal(f.main.inert, false);
+}
 {
   const f=fixture();f.controller.open();f.mode('snow');
   f.click(f.view.snowball);await f.advance(120);

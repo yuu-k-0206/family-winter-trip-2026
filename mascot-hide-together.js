@@ -156,12 +156,36 @@
       }
     }
 
-    go.addEventListener('click', () => {
+    function advance() {
       if (phase === 'found') {
         prepare(nextHider);
         // The replay button is now hidden. Keep keyboard focus on a usable choice.
         roleButtons[hider].focus({preventScroll: true});
       } else if (phase === 'ready') search();
+    }
+
+    // After dragging a child, mobile browsers can suppress the next synthetic click.
+    // Accept one clean touch release, then discard only its compatibility click.
+    let goTouch = null, lastTouchEnd = -Infinity;
+    go.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && event.isPrimary) {
+        goTouch = {id: event.pointerId, x: event.clientX, y: event.clientY};
+      }
+    });
+    go.addEventListener('pointercancel', () => { goTouch = null; });
+    go.addEventListener('pointerup', event => {
+      if (!goTouch || event.pointerId !== goTouch.id) return;
+      const rect = go.getBoundingClientRect(), touch = goTouch;
+      goTouch = null;
+      lastTouchEnd = performance.now();
+      if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) <= 10 &&
+          event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom) advance();
+    });
+    go.addEventListener('click', event => {
+      if (event.detail && (!event.pointerType || event.pointerType === 'touch') &&
+          performance.now() - lastTouchEnd < 700) return;
+      advance();
     });
 
     function coverAtPoint(event) {
@@ -216,6 +240,7 @@
       phase = '';
       delete stage.dataset.reversePhase;
       go.hidden = roles.hidden = true;
+      goTouch = null;
       covers.forEach((cover, index) => {
         delete cover.dataset.who;
         delete cover.dataset.chosen;
