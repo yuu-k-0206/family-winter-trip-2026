@@ -17,13 +17,18 @@ for(const key of ['updatedAt','status','dateSummary','dateNote','decisionNote','
 current.planning=current.planning.filter(item=>item.title!=='旅行日程・キャンセル検討');
 for(const key of ['checkSummary','otherDatesNote','pending']) {delete current.booking[key];delete baseline.booking[key];}
 for(const offer of current.booking.offers) if(offer.note==='以前の参考調査。現在の旅行候補ではありません。') offer.note='以前の参考調査。延期時の確定候補ではありません。';
+// The packing list keeps its existing IDs, labels and order.
+baseline.packing.splice(1, 0, {id:'umbrella', label:'傘（必携）'});
+const packingUpdate = current.updates.shift();
+assert.equal(packingUpdate.date, '2026.12.05');
+assert.match(packingUpdate.summary, /傘/);
 current.updates.shift();
 for(const update of current.updates){
   update.text=update.text.replace('勤務予定が決まる前に、Yahoo!トラベルの予約詳細でキャンセル無料期限を確認する予定でした。（当時の記録。12月1日に検討終了）','勤務予定が決まる前に、Yahoo!トラベルの予約詳細でキャンセル無料期限を確認します。').replace('当時は業務予定による延期の可能性がありました。（12月1日に日程確定・検討終了）','業務予定によっては延期の可能性が残ります。');
 }
-assert.deepEqual(current,baseline,'preserve original travel data except approved date decision');
+assert.deepEqual(current,baseline,'preserve original travel data except the approved date and packing updates');
 assert.equal(d.departureDate,'2026-12-09');
-assert.equal(d.updatedAt,'2026.12.01');
+assert.equal(d.updatedAt,'2026.12.05');
 assert.match(d.dateSummary,/確定/);
 assert.equal(d.cancellation.status,'closed');
 assert.equal(d.cancellation.closedAt,'2026-12-01');
@@ -31,11 +36,11 @@ assert.equal(d.cancellation.periods.length,6);
 assert.ok(d.planning.some(item=>item.title==='旅行日程・キャンセル検討'&&item.status==='confirmed'));
 assert.ok(d.booking.pending.every(item=>!/キャンセル|取消/.test(item)));
 assert.doesNotMatch(d.guideNotes.pending,/キャンセル|取消/);
-assert.equal(d.updates[0].date,'2026.12.01');
+assert.equal(d.updates[1].date,'2026.12.01');
 for(const page of ['index','hotel','schedule','budget','packing','stamps','guide']){
   const html=read(page+'.html');
   assert.match(html,/2026年12月9日\(水\)〜10日\(木\)（確定）/);
-  assert.match(html,/trip-data\.js\?v=1\.5\.3/);
+  assert.match(html,/trip-data\.js\?v=1\.5\.4/);
   assert.doesNotMatch(html,/延期する可能性があります|先に確認するキャンセル期限/);
 }
 for(const [hour,expected] of [[0,'night'],[4,'night'],[5,'morning'],[9,'morning'],[10,'day'],[15,'day'],[16,'evening'],[17,'evening'],[18,'night'],[23,'night']]) {
