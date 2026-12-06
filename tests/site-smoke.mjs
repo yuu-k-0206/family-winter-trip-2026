@@ -25,6 +25,11 @@ for(const [name,html] of Object.entries(pages)){
   for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
     if(/^(https?:|mailto:|tel:)/i.test(href)||href.endsWith('.css'))continue;
     const [target,hash]=href.split('#'),linked=target||name;
+    if (target.endsWith('.pdf')) {
+      const file = readFileSync(new URL('../' + target, import.meta.url));
+      assert.equal(file.subarray(0, 5).toString(), '%PDF-', name+' invalid PDF '+target);
+      continue;
+    }
     if (target.endsWith('.svg')) {
       const asset = new URL('../' + target, import.meta.url);
       assert.ok(existsSync(asset), name+' missing SVG '+target);
