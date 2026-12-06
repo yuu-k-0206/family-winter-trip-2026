@@ -19,6 +19,23 @@ for(const key of ['checkSummary','otherDatesNote','pending']) {delete current.bo
 for(const offer of current.booking.offers) if(offer.note==='以前の参考調査。現在の旅行候補ではありません。') offer.note='以前の参考調査。延期時の確定候補ではありません。';
 // The packing list keeps its existing IDs, labels and order.
 baseline.packing.splice(1, 0, {id:'umbrella', label:'傘（必携）'});
+// The updated outbound itinerary and guide share the same road selection.
+const routeUpdate = current.updates.shift();
+assert.equal(routeUpdate.date,'2026.12.06');
+assert.match(routeUpdate.summary,/黒埼PA/);
+assert.equal(d.itinerary[0].defaultRoadId,'express');
+const outbound = d.drivePlan.schedules[0].options.find(option => option.roadId === 'express');
+assert.equal(outbound.depart,'7:30 花園IC');
+assert.match(outbound.stops.find(stop => stop.placeId === 'kurosaki-down').time,/10:40/);
+assert.match(d.itinerary[0].steps.map(step => step.detail).join(' '),/71～81分/);
+for (const data of [current,baseline]) {
+  delete data.planning.find(item => item.title === '往復の移動ルート').note;
+  const options = data.drivePlan.schedules[0].options;
+  delete options.find(item => item.roadId === 'uonuma').recommendation;
+  data.drivePlan.schedules[0].options = options.filter(item => item.roadId !== 'express');
+  delete data.itinerary[0].defaultRoadId;
+  data.itinerary[0].steps = data.itinerary[0].steps.filter(item => item.bookingEvent === 'dinner');
+}
 const packingUpdate = current.updates.shift();
 assert.equal(packingUpdate.date, '2026.12.05');
 assert.match(packingUpdate.summary, /傘/);
@@ -26,9 +43,9 @@ current.updates.shift();
 for(const update of current.updates){
   update.text=update.text.replace('勤務予定が決まる前に、Yahoo!トラベルの予約詳細でキャンセル無料期限を確認する予定でした。（当時の記録。12月1日に検討終了）','勤務予定が決まる前に、Yahoo!トラベルの予約詳細でキャンセル無料期限を確認します。').replace('当時は業務予定による延期の可能性がありました。（12月1日に日程確定・検討終了）','業務予定によっては延期の可能性が残ります。');
 }
-assert.deepEqual(current,baseline,'preserve original travel data except the approved date and packing updates');
+assert.deepEqual(current,baseline,'preserve original travel data except the approved date, packing and outbound itinerary updates');
 assert.equal(d.departureDate,'2026-12-09');
-assert.equal(d.updatedAt,'2026.12.05');
+assert.equal(d.updatedAt,'2026.12.06');
 assert.match(d.dateSummary,/確定/);
 assert.equal(d.cancellation.status,'closed');
 assert.equal(d.cancellation.closedAt,'2026-12-01');
@@ -36,11 +53,11 @@ assert.equal(d.cancellation.periods.length,6);
 assert.ok(d.planning.some(item=>item.title==='旅行日程・キャンセル検討'&&item.status==='confirmed'));
 assert.ok(d.booking.pending.every(item=>!/キャンセル|取消/.test(item)));
 assert.doesNotMatch(d.guideNotes.pending,/キャンセル|取消/);
-assert.equal(d.updates[1].date,'2026.12.01');
+assert.equal(d.updates[2].date,'2026.12.01');
 for(const page of ['index','hotel','schedule','budget','packing','stamps','guide']){
   const html=read(page+'.html');
   assert.match(html,/2026年12月9日\(水\)〜10日\(木\)（確定）/);
-  assert.match(html,/trip-data\.js\?v=1\.5\.4/);
+  assert.match(html,/trip-data\.js\?v=1\.5\.5/);
   assert.doesNotMatch(html,/延期する可能性があります|先に確認するキャンセル期限/);
 }
 for(const [hour,expected] of [[0,'night'],[4,'night'],[5,'morning'],[9,'morning'],[10,'day'],[15,'day'],[16,'evening'],[17,'evening'],[18,'night'],[23,'night']]) {
@@ -62,7 +79,7 @@ for(const day of d.drivePlan.schedules) for(const option of day.options) for(con
 const ids=d.stamps.map(x=>x.id);
 for(const raw of [null,'','{','null','[]','{"version":2,"collected":["bath"]}','{"version":1,"collected":"bath"}']) assert.deepEqual(plain(u.stampState(raw,ids)),[]);
 assert.deepEqual(plain(u.stampState('{"version":1,"collected":["bath","bath","bogus",null,{},"meal"]}',ids)),['bath','meal']);
-const days=u.guideDays(d);assert.equal(days.length,2);assert.ok(days[0].route.includes('魚沼'));assert.ok(days[1].route.includes('高速優先'));
+const days=u.guideDays(d);assert.equal(days.length,2);assert.ok(days[0].route.includes('黒埼PA'));assert.ok(days[1].route.includes('高速優先'));
 assert.equal(days[0].stops.at(-1).time,d.booking.dinner.startTime);assert.equal(days[0].stops.at(-1).status,'予約指定');
 assert.ok(days[1].stops.every(s=>s.status==='仮案'));
 const viewport={width:390,height:844,top:64,bottom:770};
