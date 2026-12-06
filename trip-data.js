@@ -6,7 +6,7 @@
   編集後に Ctrl + S で保存 → index.html を開いて F5 で更新。
 */
 window.TRIP_DATA = {
-  updatedAt: "2026.12.05",
+  updatedAt: "2026.12.06",
   status: "12月9日・10日 旅行日程確定",
   destination: "新潟・月岡温泉",
   stayName: "白玉の湯 華鳳",
@@ -30,7 +30,7 @@ window.TRIP_DATA = {
     { title: "旅行日程・キャンセル検討", status: "confirmed", note: "12月9日・10日で正式確定。12月1日に延期・キャンセル検討を終了しました。", href: "index.html#dates" },
     { title: "夕食の開始時刻", bookingEvent: "dinner", status: "booked", note: "予約時に指定した開始時刻です。", href: "hotel.html#dinner" },
     { title: "庭園側・5〜6階の客室", status: "requested", note: "希望は伝達済み。眺望・階層は確約されていません。", href: "hotel.html#room" },
-    { title: "往復の移動ルート", status: "tentative", note: "行きは魚沼、帰りは高速優先が仮案。雪や道路状況で調整します。", href: "schedule.html#schedule" },
+    { title: "往復の移動ルート", status: "tentative", note: "行きは7:30に花園ICを出て、黒埼PAで昼食と寄り道の方面を決めます。帰りの寄り道は華鳳で前夜に相談します。", href: "schedule.html#schedule" },
     { title: "夕食後のカラオケ", status: "unreserved", note: "空室時は7人利用可と電話確認済み。当日の空室は未確認です。", href: "hotel.html#kahou-karaoke" }
   ],
   dateSummary: "2026年12月9日(水)〜10日(木)（確定）",
@@ -200,7 +200,7 @@ window.TRIP_DATA = {
             "title": "A案｜魚沼IC経由・道の駅観光",
             "depart": "7:30 花園IC付近",
             "arrival": "14:30頃 華鳳",
-            "recommendation": "仮採用。魚沼・栃尾方面の路面と視界が良好なら利用。遅れたら深雪の里を短縮し、とちおで昼食と休憩をまとめる。",
+            "recommendation": "以前の行程との比較用。魚沼・栃尾方面を経由する場合の目安です。遅れたら深雪の里を短縮し、とちおで昼食と休憩をまとめる。",
             "stops": [
               {
                 "time": "7:30",
@@ -242,46 +242,40 @@ window.TRIP_DATA = {
           },
           {
             "roadId": "express",
-            "title": "B案｜高速優先・SA/PAを楽しむ",
-            "depart": "8:00 花園IC付近",
-            "arrival": "14:30頃 華鳳",
-            "recommendation": "一般道の積雪・凍結・視界不良が懸念される場合の代替案。高速の規制を確認し、必要に応じて出発時刻を前倒し。",
+            "title": "B案｜高速優先・黒埼PAで行き先を選ぶ",
+            "depart": "7:30 花園IC",
+            "arrival": "15:00頃 華鳳",
+            "recommendation": "新潟ふるさと村方面へ。黒埼PAを出る時刻に合わせて昼食と寄り道を選びます。下の距離・料金は豊栄新潟東港ICまで高速を使う場合の比較値です。",
             "stops": [
               {
-                "time": "8:00",
+                "time": "7:30",
                 "name": "花園IC出発",
                 "placeId": "hanazono",
-                "detail": "関越道から北陸道・日本海東北道方面へ"
+                "detail": "関越道・北陸道で新潟方面へ"
               },
               {
-                "time": "9:10〜9:30",
+                "time": "8:10頃",
                 "name": "赤城高原SA（下り）",
                 "placeId": "akagi-down",
-                "detail": "トイレ・休憩（20分）"
+                "detail": "休憩候補。15分休む場合は8:25頃に出発"
               },
               {
-                "time": "11:10〜12:15",
+                "time": "9:42頃",
                 "name": "越後川口SA（下り）",
                 "placeId": "kawaguchi-down",
-                "detail": "昼食・信濃川の景色（65分）"
+                "detail": "赤城高原で15分休んだ場合の到着目安。ここでも15分休むと黒埼PAは10:40頃"
               },
               {
-                "time": "13:10〜13:25",
-                "name": "栄PA（下り）",
-                "placeId": "sakae-down",
-                "detail": "トイレ・休憩（15分／時間が押したら省略）"
+                "time": "10:40頃",
+                "name": "黒埼PA（下り）で行き先を相談",
+                "placeId": "kurosaki-down",
+                "detail": "ふるさと村で昼食を取るか、せんべい王国・ラポルテ五泉方面へ先に進むかを選ぶ"
               },
               {
-                "time": "14:30頃",
-                "name": "華鳳到着目標",
+                "time": "15:00頃",
+                "name": "白玉の湯 華鳳にチェックイン",
                 "placeId": "kahou",
-                "detail": "チェックインまで約30分の余裕"
-              },
-              {
-                "time": "15:00",
-                "name": "華鳳チェックイン",
-                "placeId": "kahou",
-                "detail": "宿泊プランの案内に従う"
+                "detail": "見学後、宿への到着予測を確認"
               }
             ]
           }
@@ -409,6 +403,10 @@ window.TRIP_DATA = {
     "label": "越後川口SA（上り）",
     "query": "越後川口サービスエリア 上り"
   },
+  "kurosaki-down": {
+    "label": "黒埼PA（下り）",
+    "query": "北陸自動車道 黒埼パーキングエリア 下り"
+  },
   "sakae-down": {
     "label": "栄PA（下り）",
     "query": "北陸自動車道 栄パーキングエリア 下り"
@@ -471,12 +469,13 @@ window.TRIP_DATA = {
 ],
   itinerary: [
     {
-      tabLabel: "12/9（水）", subtitle: "1日目 · 華鳳へ", defaultRoadId: "uonuma",
+      tabLabel: "12/9（水）", subtitle: "1日目 · 華鳳へ", defaultRoadId: "express",
       name: "12月9日(水)｜出発して、旅行先へ",
       steps: [
-        { time: "7:30 / 8:00", icon: "car", status: "tentative", title: "花園IC付近を出発", detail: "魚沼経由は7:30、高速優先は8:00頃。選ぶルートにより出発目安が変わります。" },
-        { time: "お昼", icon: "meal", status: "tentative", title: "昼食と、ひと休み", detail: "魚沼経由はとちお、高速優先は越後川口SA（下り）が昼食候補。" },
-        { time: "15:00", icon: "onsen", status: "tentative", title: "華鳳にチェックイン", detail: "14:30頃の到着・15:00チェックインが目標。宿泊プランの案内を優先します。" },
+        { time: "7:30", icon: "car", status: "tentative", title: "花園ICを出発", detail: "関越道・北陸道で新潟方面へ。赤城高原SAと越後川口SAは休憩候補です。" },
+        { time: "10:40頃", icon: "car", status: "tentative", title: "黒埼PAで方面を選ぶ", detail: "2か所のSAで各15分休むと、黒埼PAに10:40頃到着。ふるさと村で食べるか、先にせんべい王国・ラポルテ五泉方面へ進むかを家族で相談します。10:45出発の比較は初日版PDFの3ページへ。" },
+        { time: "昼食後", icon: "meal", status: "tentative", title: "今いる場所から寄り道を選ぶ", detail: "せんべい王国と福島潟へ回る場合、15時までの余裕は、ふるさと村で昼食なら13～23分、王国へ直行して近くで昼食なら29～34分です。五泉で遊び・昼食後に華鳳へ向かうと71～81分。新津の鉄道見学を加えると15分余り～5分超過の見込みです。いずれも黒埼PAを10:45に出る例です。" },
+        { time: "15:00頃", icon: "onsen", status: "tentative", title: "華鳳にチェックイン", detail: "駐車や体験の待ち時間、雪道の遅れを見込んで滞在時間を調整します。" },
         { bookingEvent: "dinner", icon: "meal", status: "booked", title: "家族で夕食", detail: "夕食の開始時刻は予約内容に従う" }
       ]
     },
@@ -507,6 +506,7 @@ window.TRIP_DATA = {
     { id: "pre-departure", label: "ETCカード・燃料・出発前の道路情報" }
   ],
   updates: [
+    { date: "2026.12.06", summary: "初日の寄り道を黒埼PAで選べるようにしました", text: "ホームの行き用PDFと予定ページで、黒埼PAから各方面へ進んだときの華鳳到着時刻と15時までの余裕を確認できます。" },
     { date: "2026.12.05", summary: "持ち物に「傘（必携）」を追加しました。", text: "出発前に傘を車に積んだら、持ち物リストにチェックを入れてください。" },
     { date: "2026.12.01", summary: "12月9日・10日で旅行日程が正式確定しました！", text: "12月9日(水)〜10日(木)で家族冬旅行を正式確定。華鳳の宿泊予約は維持し、延期・キャンセル検討は終了しました。移動ルート・立ち寄り先などの準備は引き続き進めます。" },
     { date: "2026.11.10", summary: "カラオケの7名利用・子供料金・営業時間を電話確認しました。", text: "華鳳への電話確認で、空室時は7名利用可、6歳・3歳は大人料金の半額、営業時間は20:30〜23:30と確認。電話または当日予約が可能です。今回は未予約で、12月9日の空室は未確認です。" },
