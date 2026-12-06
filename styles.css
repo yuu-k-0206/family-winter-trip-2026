@@ -394,6 +394,19 @@
 .trip-countdown { border:0; border-left:2px solid #b79764; border-radius:0; background:transparent; padding:0 0 0 16px; margin:22px 0; }
 .trip-countdown p { margin:3px 0; font-size:24px; }
 .trip-countdown .countdown-label { font-size:11px; }
+/* ホーム上部の寄り道ガイド */
+.trip-pdfs { margin: 20px 0; scroll-margin-top: 20px; }
+.trip-pdfs h2 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+.trip-pdfs h2 span { font-size: 12px; color: #e5cca0; }
+.trip-pdf-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.trip-pdf-links a {
+  display: grid; align-content: center; min-height: 52px; padding: 6px 4px;
+  border: 1px solid #bba377; border-radius: 9px; background: #35454a;
+  color: #fff; text-align: center; text-decoration: none; line-height: 1.4;
+}
+.trip-pdf-links a:hover, .trip-pdf-links a:focus-visible { background: #4b5857; border-color: #f0d9b1; }
+.trip-pdf-links strong { font-size: 15px; }
+.trip-pdf-links small { color: #f0dfc2; font-size: 11px; }
 .hero-shortcuts { scroll-margin-top:24px; }
 .hero-shortcuts h2 { font-size:12px; font-weight:500; letter-spacing:.08em; color:#d5e0e1; margin:0 0 10px; }
 .hero-shortcuts .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
